@@ -65,9 +65,32 @@ Resources:
             Service: mediaconvert.amazonaws.com
           Action: sts:AssumeRole
       Path: /
-      ManagedPolicyArns:
-      - arn:aws:iam::aws:policy/AmazonS3FullAccess
-      RoleName: MediaConvertServiceRole 
+      RoleName: MediaConvertServiceRole
+
+  MediaConvertS3Policy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: MediaConvertVideoBucketAccess
+      Roles:
+        - !Ref MediaConvertRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadUploadObjects
+            Effect: Allow
+            Action:
+              - s3:GetObject
+            Resource: !Sub '${VideoBucket.Arn}/upload/*'
+          - Sid: WriteOutputObjects
+            Effect: Allow
+            Action:
+              - s3:PutObject
+            Resource: !Sub '${VideoBucket.Arn}/output/*'
+          - Sid: GetVideoBucketLocation
+            Effect: Allow
+            Action:
+              - s3:GetBucketLocation
+            Resource: !GetAtt VideoBucket.Arn
 
 Outputs:
   ConvertVideoFunction:
